@@ -231,7 +231,7 @@ const HomePage: React.FC = () => {
             Interested in product strategy, a career conversation, or working together? Start with a free 15-minute intro call.
           </p>
           <Button
-            href="https://calendly.com/tyvick/15min?month=2026-05"
+            href={PERSONAL_INFO.calendly}
             target="_blank"
             rel="noopener noreferrer"
             size="lg"

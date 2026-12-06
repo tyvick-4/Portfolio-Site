@@ -9,7 +9,7 @@ const AboutPage: React.FC = () => {
     <>
       <SEO
         title={`About ${PERSONAL_INFO.name} - ${PERSONAL_INFO.title}`}
-        description={`Learn more about ${PERSONAL_INFO.name}, a Senior Product Manager with experience at Twitch and Amazon Fire TV. Skills in growth strategy, customer lifecycle, and cross-functional leadership.`}
+        description={`Learn more about ${PERSONAL_INFO.name}, ${PERSONAL_INFO.title} at ${PERSONAL_INFO.company}, previously at Twitch and Amazon Fire TV. Skills in growth strategy, customer lifecycle, and cross-functional leadership.`}
         url="https://tyvick.com/about"
         type="profile"
         structuredData={[
@@ -114,7 +114,7 @@ const AboutPage: React.FC = () => {
             Want to talk product strategy, get career advice, or explore a collaboration? Let's start with a quick 15-minute intro call — no commitment required.
           </p>
           <Button
-            href="https://calendly.com/tyvick/15min?month=2026-05"
+            href={PERSONAL_INFO.calendly}
             target="_blank"
             rel="noopener noreferrer"
             size="lg"

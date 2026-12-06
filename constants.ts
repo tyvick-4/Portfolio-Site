@@ -8,6 +8,7 @@ export const PERSONAL_INFO = {
   photo: "/headshot.jpg",
   linkedin: "https://www.linkedin.com/in/tyler-vickers-1128258/",
   email: "tyvick@gmail.com",
+  calendly: "https://calendly.com/tyvick/15min",
   valueProp: "Hey there, welcome! I'm Tyler, a grateful Staff PM privileged to have built and launched features used by millions daily on Twitch, Fire TV, and Discord. I turn complex data into actionable product strategies and bring technical and non-technical teams together to ship features that drive measurable growth.",
   seoDescription: "Staff Product Manager for Growth at Discord, previously at Amazon Fire TV and Twitch. Turns complex data into actionable product strategies and brings technical and non-technical teams together to ship features that drive measurable growth.",
 };
@@ -52,6 +53,8 @@ export const RECENT_CONTRIBUTIONS: RecentContribution[] = [
 export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: "featured-clips",
+    datePublished: "2025-11-22",
+    dateModified: "2026-12-06",
     title: "Launching Featured Clips on Twitch",
     subtitle: "Empowering creators to showcase their best moments and accelerate audience growth.",
     // TODO: Replace with actual screenshot/video thumbnail
@@ -73,8 +76,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     challenges: [
       "Infrastructure risk: The clips system was built 6 years earlier and couldn't handle new metadata without risking platform stability. Solution: Worked with engineering to design a parallel metadata layer that could scale independently, buying time for future infrastructure investment.",
-      "Resource competition: Recommendations team was prioritizing algorithmic discovery over creator-curated content. Solution: Ran new more data analysis on current clip viewership patterns (showing <10% of clips overall got the necessary viewership to use their proposed signals) and proposed a shared roadmap of new signals and weights to test in subsequent iterations of their net-new clisp recommendations model, securing team buy-in and engineering resources.",
-      "Creator adoption: Early testing showed a small but stat significant % of creators struggled to find the full featuring flow within our tools. Solution: Simplified the UI from a 5-step flow to 2 steps and added in-product education, increasing adoption to 40% within one quarter.",
+      "Resource competition: Recommendations team was prioritizing algorithmic discovery over creator-curated content. Solution: Ran more data analysis on current clip viewership patterns (showing that <10% of clips got enough viewership to use their proposed signals) and proposed a shared roadmap of new signals and weights to test in later iterations of their new clips recommendations model, securing team buy-in and engineering resources.",
+      "Creator adoption: Early testing showed that a small but statistically significant share of creators struggled to find the full featuring flow within our tools. Solution: Simplified the UI from a 5-step flow to 2 steps and added in-product education, increasing adoption to 40% within one quarter.",
     ],
     results: [
       {
@@ -93,13 +96,15 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "project-orbit",
+    datePublished: "2025-11-22",
+    dateModified: "2026-12-06",
     title: "Developing New Customer Lifecycle Heuristics for Fire TV",
     subtitle: "Building a data-driven customer lifecycle framework to reduce churn and inform strategic targeting.",
     // TODO: Replace with actual Fire TV screenshot/graphic
     heroImage: "/images/project-orbit-hero.jpg",
     company: "Amazon Fire TV",
     role: "Senior Product Manager, Growth",
-    duration: "Sept 2022 – April 2026",
+    duration: "Sept 2024 – April 2026",
     tags: ["Customer Lifecycle", "Data Analysis", "Strategy", "AI/ML"],
     metaDescription: "How I built a customer lifecycle state machine for Fire TV that reduced new user churn by 5% and contributed to $7M+ in annualized revenue from personalized content targeting.",
     overview: "Fire TV Channels had over 1 million monthly viewers but didn't have the framework to understand how those viewers changed month to month. There was a new viewer churn problem, but not a mechanism to target those viewers by specific behaviors. I led the development of Project Orbit, a customer lifecycle framework that used heuristics and data science partnership to determine appropriate customer segments to address that churn. This enabled new insights that powered our 1P FAST attach rate goals for Fire TV and supported new customer retention experiments estimated to drive +$7M in annualized contribution revenue.",
@@ -132,6 +137,8 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "ad-revenue-protection",
+    datePublished: "2025-11-22",
+    dateModified: "2026-12-06",
     title: "Protecting $10M+ in Ad Revenue at Twitch",
     subtitle: "Leading cross-functional response to ad fraud while maintaining creator and viewer experience.",
     heroImage: "/images/ad-revenue-hero.jpg",
@@ -139,8 +146,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     role: "Product Manager, Embeds & Offsite Growth",
     duration: "2022 (Q3-Q4)",
     tags: ["Monetization", "Crisis Management", "Policy", "Cross-Functional Leadership"],
-    metaDescription: "How I led a 7-team cross-functional response to ad fraud in Twitch's embedded player, closing the loophole and protecting $10M+ in quarterly ad revenue.",
-    overview: "Twitch's embedded player—used by millions to watch clips and streams across the web—had become a vector for ad fraud, costing the company over $10M in quarterly ad revenue. I led a cross-functional initiative spanning 7 teams to close the fraud loophole while preserving legitimate use cases and maintaining positive relationships with our developer community. Despite social media backlash and technical challenges, we successfully protected revenue while improving engagement on legitimate sites.",
+    metaDescription: "How I led a 5-team cross-functional response to ad fraud in Twitch's embedded player, closing the loophole and protecting $10M+ in quarterly ad revenue.",
+    overview: "Twitch's embedded player—used by millions to watch clips and streams across the web—had become a vector for ad fraud, costing the company over $10M in quarterly ad revenue. I led a cross-functional initiative spanning 5 teams to close the fraud loophole while preserving legitimate use cases and maintaining positive relationships with our developer community. Despite social media backlash and technical challenges, we successfully protected revenue while improving engagement on legitimate sites.",
     problem: "The Twitch embedded player allowed any website to display Twitch content, generating millions in ad revenue. However, the Ads and Monetization team discovered that bad actors were exploiting the open embed system to commit ad fraud—artificially inflating impressions, blocking legitimate ads, or serving content in contexts that violated advertiser agreements. This was costing Twitch $10M+ per quarter in lost or fraudulent ad revenue. We needed to close the fraud vector without breaking legitimate integrations or alienating our developer community.",
     approach: [
       "Analyzed engagement data across all domains using Twitch embeds, identifying high-value legitimate sites versus suspicious domains. Segmented by metrics like click-through rate to Twitch, hours watched, logged-in vs. logged-out viewers, and ad completion rates to build a prioritized outreach list.",
@@ -152,7 +159,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     challenges: [
       "Cat-and-mouse dynamics: Ad blockers evolved to circumvent our protections, inadvertently breaking legitimate on-site Twitch experiences. Solution: Created a rapid-response war room with engineering, ads, and product teams to identify and patch issues within hours, not days. Implemented more graceful degradation—allowing playback with house ads rather than blocking entirely.",
       "Social media backlash: Online communities launched coordinated campaigns claiming Twitch was 'killing embeds' and hurting small creators. Solution: Worked with marketing and community teams to clarify the policy rationale, emphasize that legitimate sites were unaffected, and avoid knee-jerk reactions to angry tweets. Pushed back on hasty warning messages that would confuse users, instead advocating for clear, educational communication.",
-      "Cross-functional alignment: Seven teams (Product, Engineering, Ads, Legal, Marketing, Developer Advocacy, Trust & Safety) had competing priorities and different risk tolerances. Solution: Established a weekly sync with clear DRIs (directly responsible individuals) for each workstream, and created a shared rollout timeline with explicit dependencies. Used data to drive decisions rather than politics—showing which domains drove legitimate revenue vs. fraud.",
+      "Cross-functional alignment: Five partner teams (Ads, Legal, Marketing, Developer Advocacy, Trust & Safety), working alongside product and engineering, had competing priorities and different risk tolerances. Solution: Established a weekly sync with clear DRIs (directly responsible individuals) for each workstream, and created a shared rollout timeline with explicit dependencies. Used data to drive decisions rather than politics—showing which domains drove legitimate revenue vs. fraud.",
     ],
     results: [
       {
@@ -164,8 +171,8 @@ export const CASE_STUDIES: CaseStudy[] = [
         description: "Increased click-through rate from embeds on verified, high-quality domains.",
       },
       {
-        metric: "7 Teams",
-        description: "Successfully coordinated across Product, Engineering, Ads, Legal, Marketing, DevRel, and Trust & Safety.",
+        metric: "5 Teams",
+        description: "Coordinated Ads, Legal, Marketing, DevRel, and Trust & Safety alongside product and engineering.",
       },
     ],
   },
