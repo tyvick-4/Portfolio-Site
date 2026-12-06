@@ -72,7 +72,7 @@ const ContactPage: React.FC = () => {
           <h2 className="text-h3 mb-3">Book a Free 15-Minute Intro Call</h2>
           <p className="text-body text-muted mb-6">Schedule a quick 15-minute intro call to discuss product strategy, career advice, or potential collaborations — no commitment required.</p>
           <Button
-            href="https://calendly.com/tyvick/15min?month=2026-05"
+            href={PERSONAL_INFO.calendly}
             target="_blank"
             rel="noopener noreferrer"
           >
