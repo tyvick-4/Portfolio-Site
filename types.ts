@@ -25,6 +25,8 @@ export interface CaseStudy {
   approach: string[];
   challenges: string[];
   results: CaseStudyResult[];
+  datePublished: string; // ISO date the case study went live on this site (Article schema)
+  dateModified: string; // ISO date of the last substantive edit (Article schema)
 }
 
 export interface Skill {

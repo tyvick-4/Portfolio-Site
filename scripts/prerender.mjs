@@ -1,67 +1,34 @@
 /**
- * Post-build script: generates per-route index.html files with correct meta tags
- * and static JSON-LD injected so crawlers see unique titles, descriptions, and
- * structured data without needing to execute JavaScript.
+ * Post-build script, run by `npm run build` after the client and server builds.
  *
- * Run automatically via `npm run build` (postbuild hook in package.json).
+ * - Case studies: renders each page to real HTML with the server bundle
+ *   (dist-ssr/entry-server.js), puts it inside <div id="root">, and writes the
+ *   page's own title, meta tags and Article JSON-LD into <head>. Crawlers and
+ *   AI agents get the full case study without executing JavaScript; in the
+ *   browser, index.tsx hydrates the existing markup.
+ * - About and Contact: unique titles and descriptions only (client-rendered).
+ *
+ * All case study data comes from constants.ts via the server bundle, so this
+ * script never holds a second copy of titles, descriptions or dates.
  */
 
-import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const distDir = join(__dirname, '../dist');
+const ssrDir = join(__dirname, '../dist-ssr');
+
+const {
+  render,
+  CASE_STUDIES,
+  getCaseStudySchemas,
+  caseStudyUrl,
+  caseStudyPageTitle,
+} = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
 const baseHtml = readFileSync(join(distDir, 'index.html'), 'utf-8');
-
-const PERSON_REF = { '@id': 'https://tyvick.com/#person' };
-const WEBSITE_REF = { '@id': 'https://tyvick.com/#website' };
-
-const caseStudies = [
-  {
-    path: 'case-study/featured-clips',
-    title: 'Launching Featured Clips on Twitch | Case Study by Tyler Vickers',
-    description: 'How I gave Twitch creators editorial control over their best clips, driving 1M+ incremental daily views and a 3% follow rate lift across 350K+ streamers.',
-    canonicalUrl: 'https://tyvick.com/case-study/featured-clips',
-    ogImage: 'https://tyvick.com/images/featured-clips-hero.jpg',
-    articleHeadline: 'Launching Featured Clips on Twitch',
-    articleAbout: 'Creator tools, clip discovery, and audience growth on Twitch.',
-    company: 'Twitch',
-    tags: ['Creator Economy', 'Growth', 'Video Streaming', 'Frontend'],
-    datePublished: '2023-12-01T00:00:00-08:00',
-    dateModified: '2026-06-01T00:00:00-07:00',
-    breadcrumb: 'Launching Featured Clips on Twitch',
-  },
-  {
-    path: 'case-study/project-orbit',
-    title: 'Developing Customer Lifecycle Heuristics for Fire TV | Case Study by Tyler Vickers',
-    description: 'How I built a customer lifecycle state machine for Fire TV that reduced new user churn by 5% and contributed to $7M+ in annualized revenue from personalized content targeting.',
-    canonicalUrl: 'https://tyvick.com/case-study/project-orbit',
-    ogImage: 'https://tyvick.com/images/project-orbit-hero.jpg',
-    articleHeadline: 'Developing New Customer Lifecycle Heuristics for Fire TV',
-    articleAbout: 'Customer lifecycle modeling, churn reduction, and personalized content targeting for Amazon Fire TV.',
-    company: 'Amazon Fire TV',
-    tags: ['Customer Lifecycle', 'Data Analysis', 'Strategy', 'AI/ML'],
-    datePublished: '2024-04-01T00:00:00-07:00',
-    dateModified: '2026-06-01T00:00:00-07:00',
-    breadcrumb: 'Developing Customer Lifecycle Heuristics for Fire TV',
-  },
-  {
-    path: 'case-study/ad-revenue-protection',
-    title: 'Protecting $10M+ in Ad Revenue at Twitch | Case Study by Tyler Vickers',
-    description: 'How I led a 7-team cross-functional response to ad fraud in Twitch\'s embedded player, closing the loophole and protecting $10M+ in quarterly ad revenue.',
-    canonicalUrl: 'https://tyvick.com/case-study/ad-revenue-protection',
-    ogImage: 'https://tyvick.com/images/ad-revenue-hero.jpg',
-    articleHeadline: 'Protecting $10M+ in Ad Revenue at Twitch',
-    articleAbout: 'Ad fraud prevention, embed policy, and cross-functional crisis response at Twitch.',
-    company: 'Twitch',
-    tags: ['Monetization', 'Crisis Management', 'Policy', 'Cross-Functional Leadership'],
-    datePublished: '2023-06-01T00:00:00-07:00',
-    dateModified: '2026-06-01T00:00:00-07:00',
-    breadcrumb: 'Protecting $10M+ in Ad Revenue at Twitch',
-  },
-];
 
 const simpleRoutes = [
   {
@@ -78,89 +45,112 @@ const simpleRoutes = [
   },
 ];
 
+/** Escapes text for an HTML attribute value or element body. */
 function escapeHtml(str) {
-  return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function buildArticleJsonLd(study) {
-  const graph = [
-    {
-      '@type': 'Article',
-      '@id': `${study.canonicalUrl}/#article`,
-      headline: study.articleHeadline,
-      description: study.description,
-      image: study.ogImage,
-      url: study.canonicalUrl,
-      datePublished: study.datePublished,
-      dateModified: study.dateModified,
-      author: PERSON_REF,
-      publisher: PERSON_REF,
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': study.canonicalUrl,
-      },
-      keywords: [study.company, ...study.tags].join(', '),
-      about: {
-        '@type': 'Thing',
-        name: `${study.articleHeadline} at ${study.company}`,
-        description: study.articleAbout,
-      },
-      isPartOf: WEBSITE_REF,
-    },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tyvick.com/' },
-        { '@type': 'ListItem', position: 2, name: 'Case Studies', item: 'https://tyvick.com/#work' },
-        { '@type': 'ListItem', position: 3, name: study.breadcrumb, item: study.canonicalUrl },
-      ],
-    },
-    PERSON_REF,
-    WEBSITE_REF,
-  ];
-
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2);
+/** JSON for an inline <script>: `<` is escaped so no string can close the tag. */
+function jsonLdScript(schemas) {
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': schemas }, null, 2)
+    .replace(/</g, '\\u003c');
+  return `<script type="application/ld+json">\n${json}\n    </script>`;
 }
 
-function injectMeta(html, route) {
-  const { title, description, canonicalUrl, ogImage } = route;
-  const safeDesc = escapeHtml(description);
-  const safeTitle = escapeHtml(title);
-  const imageUrl = ogImage ?? 'https://tyvick.com/headshot.jpg';
-
-  let result = html
-    .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-    .replace(/(<meta name="title" content=")[^"]*(")/,              `$1${safeTitle}$2`)
-    .replace(/(<meta name="description" content=")[^"]*(")/,        `$1${safeDesc}$2`)
-    .replace(/(<meta property="og:title" content=")[^"]*(")/,       `$1${safeTitle}$2`)
-    .replace(/(<meta property="og:description" content=")[^"]*(")/,  `$1${safeDesc}$2`)
-    .replace(/(<meta property="og:url" content=")[^"]*(")/,         `$1${canonicalUrl}$2`)
-    .replace(/(<meta property="og:image" content=")[^"]*(")/,       `$1${imageUrl}$2`)
-    .replace(/(<meta name="twitter:title" content=")[^"]*(")/,      `$1${safeTitle}$2`)
-    .replace(/(<meta name="twitter:description" content=")[^"]*(")/,`$1${safeDesc}$2`)
-    .replace(/(<meta name="twitter:url" content=")[^"]*(")/,        `$1${canonicalUrl}$2`)
-    .replace(/(<meta name="twitter:image" content=")[^"]*(")/,      `$1${imageUrl}$2`)
-    .replace(/(<link rel="canonical" href=")[^"]*(")/,              `$1${canonicalUrl}$2`)
-    // The headshot preload is for the home hero only; these routes never show it.
-    .replace(/\s*<!-- Home hero headshot.*?-->\s*<link rel="preload" as="image" href="\/images\/avatar\.webp"[^>]*>/, '');
-
-  // Inject Article + Breadcrumb JSON-LD for case study routes
-  if (route.articleHeadline) {
-    const articleJsonLd = `\n    <script type="application/ld+json">\n    ${buildArticleJsonLd(route)}\n    </script>`;
-    result = result.replace('</head>', `${articleJsonLd}\n  </head>`);
+/** Replaces exactly one match, so a template change fails the build loudly. */
+function replaceOnce(html, pattern, replacement, label) {
+  const matches = html.match(new RegExp(pattern.source, pattern.flags.replace('g', '') + 'g'));
+  if (!matches || matches.length !== 1) {
+    throw new Error(`prerender: expected one ${label} in dist/index.html, found ${matches ? matches.length : 0}`);
   }
-
-  return result;
+  return html.replace(pattern, replacement);
 }
 
-const allRoutes = [...simpleRoutes, ...caseStudies];
+function injectMeta(html, { title, description, canonicalUrl, ogImage, ogType, keywords }) {
+  const safeTitle = escapeHtml(title);
+  const safeDesc = escapeHtml(description);
+  const imageUrl = ogImage ?? 'https://tyvick.com/headshot.jpg';
+  const tags = [
+    [/<title>[^<]*<\/title>/, `<title>${safeTitle}</title>`, 'title'],
+    [/(<meta name="title" content=")[^"]*(")/, `$1${safeTitle}$2`, 'meta title'],
+    [/(<meta name="description" content=")[^"]*(")/, `$1${safeDesc}$2`, 'meta description'],
+    [/(<meta property="og:title" content=")[^"]*(")/, `$1${safeTitle}$2`, 'og:title'],
+    [/(<meta property="og:description" content=")[^"]*(")/, `$1${safeDesc}$2`, 'og:description'],
+    [/(<meta property="og:url" content=")[^"]*(")/, `$1${canonicalUrl}$2`, 'og:url'],
+    [/(<meta property="og:image" content=")[^"]*(")/, `$1${imageUrl}$2`, 'og:image'],
+    [/(<meta name="twitter:title" content=")[^"]*(")/, `$1${safeTitle}$2`, 'twitter:title'],
+    [/(<meta name="twitter:description" content=")[^"]*(")/, `$1${safeDesc}$2`, 'twitter:description'],
+    [/(<meta name="twitter:url" content=")[^"]*(")/, `$1${canonicalUrl}$2`, 'twitter:url'],
+    [/(<meta name="twitter:image" content=")[^"]*(")/, `$1${imageUrl}$2`, 'twitter:image'],
+    [/(<link rel="canonical" href=")[^"]*(")/, `$1${canonicalUrl}$2`, 'canonical'],
+  ];
+  if (ogType) tags.push([/(<meta property="og:type" content=")[^"]*(")/, `$1${ogType}$2`, 'og:type']);
+  if (keywords) tags.push([/(<meta name="keywords" content=")[^"]*(")/, `$1${escapeHtml(keywords.join(', '))}$2`, 'keywords']);
 
-for (const route of allRoutes) {
-  const outputDir = join(distDir, route.path);
+  let result = html;
+  for (const [pattern, replacement, label] of tags) {
+    result = replaceOnce(result, pattern, replacement, label);
+  }
+  // The headshot preload is for the home hero only; these routes never show it.
+  return result.replace(
+    /\s*<!-- Home hero headshot.*?-->\s*<link rel="preload" as="image" href="\/images\/avatar\.webp"[^>]*>/,
+    '',
+  );
+}
+
+function writeRoute(path, html) {
+  const outputDir = join(distDir, path);
   mkdirSync(outputDir, { recursive: true });
-  const html = injectMeta(baseHtml, route);
   writeFileSync(join(outputDir, 'index.html'), html, 'utf-8');
-  console.log(`✓ ${route.path}/index.html`);
+  console.log(`✓ ${path}/index.html`);
 }
 
-console.log(`\nMeta injection complete — ${allRoutes.length} routes processed.`);
+for (const route of simpleRoutes) {
+  writeRoute(route.path, injectMeta(baseHtml, route));
+}
+
+for (const study of CASE_STUDIES) {
+  const path = `case-study/${study.slug}`;
+  let html = injectMeta(baseHtml, {
+    title: caseStudyPageTitle(study),
+    description: study.metaDescription,
+    canonicalUrl: caseStudyUrl(study),
+    ogImage: `https://tyvick.com${study.heroImage}`,
+    ogType: 'article',
+    keywords: ['Product Management Case Study', study.company, ...study.tags],
+  });
+
+  // Swap the site-wide Person/WebSite JSON-LD for the page's full graph
+  // (Article + BreadcrumbList + Person + WebSite): one graph per page.
+  html = replaceOnce(
+    html,
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    () => jsonLdScript(getCaseStudySchemas(study)),
+    'JSON-LD script',
+  );
+
+  // Entry animations render as opacity:0 until JavaScript runs them; without
+  // JavaScript, show the content as it would look once they finish.
+  html = replaceOnce(
+    html,
+    /<\/head>/,
+    '  <noscript><style>#root [style*="opacity:0"]{opacity:1!important;transform:none!important}</style></noscript>\n  </head>',
+    'closing head tag',
+  );
+
+  // The heading and body, rendered by React.
+  const appHtml = render(`/${path}`);
+  html = replaceOnce(html, /<div id="root"><\/div>/, () => `<div id="root">${appHtml}</div>`, 'root element');
+
+  writeRoute(path, html);
+}
+
+// The server bundle is a build tool, not something to deploy.
+rmSync(ssrDir, { recursive: true, force: true });
+
+console.log(`\nPrerender complete: ${CASE_STUDIES.length} case studies rendered, ${simpleRoutes.length} routes with meta only.`);
