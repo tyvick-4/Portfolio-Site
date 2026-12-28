@@ -48,7 +48,17 @@ const ContributionCard: React.FC<{ item: RecentContribution; index: number }> = 
       <p className="eyebrow text-accent">
         {item.source} <span aria-hidden="true">·</span> <time dateTime={item.datePublished}>{item.date}</time>
       </p>
-      <h3 className="text-h3">{item.title}</h3>
+      <h3 className="text-h3">
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-ink hover:text-link-hover transition-colors duration-250"
+        >
+          {item.title}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </h3>
       <p className="text-small text-muted">{item.summary}</p>
       <ul className="flex flex-wrap gap-2" aria-label="Topics">
         {item.tags.map((tag) => (
