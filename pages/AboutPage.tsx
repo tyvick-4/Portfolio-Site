@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { PERSONAL_INFO, SKILL_CATEGORIES } from '../constants';
+import { Link } from 'react-router-dom';
+import { CASE_STUDIES, PERSONAL_INFO, SKILL_CATEGORIES } from '../constants';
 import SEO, { getPersonSchema, getWebSiteSchema, getBreadcrumbSchema } from '../components/SEO';
 import Button from '../components/ui/Button';
 
@@ -102,6 +103,21 @@ const AboutPage: React.FC = () => {
             ))}
           </div>
         </motion.div>
+
+        <section className="mt-16">
+          <h2 className="mb-10 text-center">Case Studies</h2>
+          <ul className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {CASE_STUDIES.map((cs) => (
+              <li key={cs.slug} className="bg-surface p-8 rounded-xl border border-line shadow-card hover:border-line-strong transition-colors duration-500">
+                <p className="eyebrow text-accent mb-3">{cs.company}</p>
+                <Link to={`/case-study/${cs.slug}`} className="text-body-lg text-link hover:text-link-hover transition-colors">
+                  {cs.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <motion.div
           id="consultation"
           className="mt-16 bg-accent-soft border border-accent-border rounded-xl p-10 md:p-14 text-center"

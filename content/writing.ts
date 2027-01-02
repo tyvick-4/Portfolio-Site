@@ -8,13 +8,20 @@ import type { ProvenanceDoc } from '../components/provenance/types';
    Human-first draft with one deliberately delegated AI paragraph.
    Source files: doc-changes-idea/claude/essays/provenance/. */
 export const PROVENANCE: ProvenanceDoc = {
-  meta: { title: 'Provenance', author: 'Tyler Vickers', published: 'July 15, 2026', readingMinutes: 3 },
+  meta: {
+    title: 'Provenance',
+    pageTitle: 'Provenance and Writing for multiple audiences',
+    author: 'Tyler Vickers',
+    published: 'July 15, 2026',
+    datePublished: '2026-07-15',
+    readingMinutes: 3,
+  },
   receipt: { versions: 4, humanPct: 77, interventions: 3, share: { human: 75, aiEdited: 1, ai: 23 } },
   sources: {
-    S1: { origin: 'MIT Media Lab, arXiv:2506.08872, Jun 2025', status: 'verified' },
-    S2: { origin: 'Doshi & Hauser, Science Advances 10(28), 2024', status: 'verified' },
-    S3: { origin: 'Trusting News, 2024 survey of 6,000+ readers', status: 'verified' },
-    S4: { origin: 'Toff & Simon, Int’l Journal of Press/Politics, 2025', status: 'verified' },
+    S1: { origin: 'MIT Media Lab, arXiv:2506.08872, Jun 2025', status: 'verified', url: 'https://arxiv.org/abs/2506.08872' },
+    S2: { origin: 'Doshi & Hauser, Science Advances 10(28), 2024', status: 'verified', url: 'https://doi.org/10.1126/sciadv.adn5290' },
+    S3: { origin: 'Trusting News, 2024 survey of 6,000+ readers', status: 'verified', url: 'https://trustingnews.org/trusting-news-artificial-intelligence-ai-research-newsroom-cohort/' },
+    S4: { origin: 'Toff & Simon, Int’l Journal of Press/Politics, 2025', status: 'verified', url: 'https://doi.org/10.1177/19401612241308697' },
   },
   versions: [
     {

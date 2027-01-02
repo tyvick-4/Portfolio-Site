@@ -14,7 +14,7 @@ const app = (
   </React.StrictMode>
 );
 
-// Case study pages ship pre-rendered HTML (see scripts/prerender.mjs): attach to
+// Case study and Writing pages ship pre-rendered HTML (see scripts/prerender.mjs): attach to
 // it instead of re-rendering. Every other route starts from an empty root.
 if (rootElement.hasChildNodes()) {
   ReactDOM.hydrateRoot(rootElement, app);

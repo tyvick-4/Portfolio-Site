@@ -21,6 +21,7 @@ export interface VersionInfo {
 export interface SourceEntry {
   origin: string;
   status: 'verified' | 'needs-check';
+  url?: string; // link to the source itself
 }
 
 export interface Span {
@@ -38,7 +39,14 @@ export interface Block {
 }
 
 export interface ProvenanceDoc {
-  meta: { title: string; author: string; published: string; readingMinutes: number };
+  meta: {
+    title: string;
+    pageTitle: string; // <title> and social title
+    author: string;
+    published: string; // display date
+    datePublished: string; // ISO date (Article schema)
+    readingMinutes: number;
+  };
   receipt: {
     versions: number;
     humanPct: number;

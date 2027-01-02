@@ -12,6 +12,7 @@ export interface CaseStudyResult {
 export interface CaseStudy {
   slug: string;
   title: string;
+  pageTitle?: string; // <title> override when the default built from `title` runs too long
   subtitle: string;
   heroImage: string;
   heroVideo?: string; // Optional video that takes precedence over heroImage

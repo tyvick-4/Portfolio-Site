@@ -189,6 +189,20 @@ const CaseStudyPage: React.FC = () => {
               ))}
             </div>
           </motion.div>
+
+          <nav className="mt-20 pt-10 border-t border-line" aria-labelledby="more-case-studies">
+            <h2 id="more-case-studies" className="text-h3 mb-6">More Case Studies</h2>
+            <ul className="space-y-4">
+              {CASE_STUDIES.filter((cs) => cs.slug !== caseStudy.slug).map((cs) => (
+                <li key={cs.slug}>
+                  <Link to={`/case-study/${cs.slug}`} className="text-body-lg text-link hover:text-link-hover transition-colors">
+                    {cs.title}
+                  </Link>
+                  <p className="text-small text-muted mt-1">{cs.subtitle}</p>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
     </div>

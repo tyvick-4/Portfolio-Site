@@ -6,9 +6,14 @@
  *   page's own title, meta tags and Article JSON-LD into <head>. Crawlers and
  *   AI agents get the full case study without executing JavaScript; in the
  *   browser, index.tsx hydrates the existing markup.
+ * - Writing: the same treatment, with the current essay's Article JSON-LD.
  * - About and Contact: unique titles and descriptions only (client-rendered).
  *
- * All case study data comes from constants.ts via the server bundle, so this
+ * Each route is written as `<path>.html`, not `<path>/index.html`: Netlify
+ * serves a folder's index at `/path/` and redirects `/path` to it, which would
+ * contradict the slash-free canonicals, sitemap and internal links.
+ *
+ * All case study and essay data comes from the app's own modules via the server bundle, so this
  * script never holds a second copy of titles, descriptions or dates.
  */
 
@@ -26,6 +31,10 @@ const {
   getCaseStudySchemas,
   caseStudyUrl,
   caseStudyPageTitle,
+  ESSAYS,
+  getEssaySchemas,
+  WRITING_DESCRIPTION,
+  WRITING_URL,
 } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
 
 const baseHtml = readFileSync(join(distDir, 'index.html'), 'utf-8');
@@ -71,9 +80,15 @@ function replaceOnce(html, pattern, replacement, label) {
   return html.replace(pattern, replacement);
 }
 
+/** Escapes text for HTML and for use in a replacement string, where the `$10`
+    in "$10M+" would otherwise be read as a capture-group reference. */
+function metaText(str) {
+  return escapeHtml(str).replace(/\$/g, '$$$$');
+}
+
 function injectMeta(html, { title, description, canonicalUrl, ogImage, ogType, keywords }) {
-  const safeTitle = escapeHtml(title);
-  const safeDesc = escapeHtml(description);
+  const safeTitle = metaText(title);
+  const safeDesc = metaText(description);
   const imageUrl = ogImage ?? 'https://tyvick.com/headshot.jpg';
   const tags = [
     [/<title>[^<]*<\/title>/, `<title>${safeTitle}</title>`, 'title'],
@@ -90,7 +105,7 @@ function injectMeta(html, { title, description, canonicalUrl, ogImage, ogType, k
     [/(<link rel="canonical" href=")[^"]*(")/, `$1${canonicalUrl}$2`, 'canonical'],
   ];
   if (ogType) tags.push([/(<meta property="og:type" content=")[^"]*(")/, `$1${ogType}$2`, 'og:type']);
-  if (keywords) tags.push([/(<meta name="keywords" content=")[^"]*(")/, `$1${escapeHtml(keywords.join(', '))}$2`, 'keywords']);
+  if (keywords) tags.push([/(<meta name="keywords" content=")[^"]*(")/, `$1${metaText(keywords.join(', '))}$2`, 'keywords']);
 
   let result = html;
   for (const [pattern, replacement, label] of tags) {
@@ -104,33 +119,22 @@ function injectMeta(html, { title, description, canonicalUrl, ogImage, ogType, k
 }
 
 function writeRoute(path, html) {
-  const outputDir = join(distDir, path);
-  mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, 'index.html'), html, 'utf-8');
-  console.log(`✓ ${path}/index.html`);
+  const outputFile = join(distDir, `${path}.html`);
+  mkdirSync(dirname(outputFile), { recursive: true });
+  writeFileSync(outputFile, html, 'utf-8');
+  console.log(`✓ ${path}.html`);
 }
 
-for (const route of simpleRoutes) {
-  writeRoute(route.path, injectMeta(baseHtml, route));
-}
-
-for (const study of CASE_STUDIES) {
-  const path = `case-study/${study.slug}`;
-  let html = injectMeta(baseHtml, {
-    title: caseStudyPageTitle(study),
-    description: study.metaDescription,
-    canonicalUrl: caseStudyUrl(study),
-    ogImage: `https://tyvick.com${study.heroImage}`,
-    ogType: 'article',
-    keywords: ['Product Management Case Study', study.company, ...study.tags],
-  });
+/** Writes a route with its own meta tags, JSON-LD and React-rendered body. */
+function writeRenderedRoute(path, meta, schemas) {
+  let html = injectMeta(baseHtml, meta);
 
   // Swap the site-wide Person/WebSite JSON-LD for the page's full graph
   // (Article + BreadcrumbList + Person + WebSite): one graph per page.
   html = replaceOnce(
     html,
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-    () => jsonLdScript(getCaseStudySchemas(study)),
+    () => jsonLdScript(schemas),
     'JSON-LD script',
   );
 
@@ -150,7 +154,31 @@ for (const study of CASE_STUDIES) {
   writeRoute(path, html);
 }
 
+for (const route of simpleRoutes) {
+  writeRoute(route.path, injectMeta(baseHtml, route));
+}
+
+for (const study of CASE_STUDIES) {
+  writeRenderedRoute(`case-study/${study.slug}`, {
+    title: caseStudyPageTitle(study),
+    description: study.metaDescription,
+    canonicalUrl: caseStudyUrl(study),
+    ogImage: `https://tyvick.com${study.heroImage}`,
+    ogType: 'article',
+    keywords: ['Product Management Case Study', study.company, ...study.tags],
+  }, getCaseStudySchemas(study));
+}
+
+// The Writing page opens on the newest essay.
+writeRenderedRoute('writing', {
+  title: ESSAYS[0].meta.pageTitle,
+  description: WRITING_DESCRIPTION,
+  canonicalUrl: WRITING_URL,
+  ogImage: 'https://tyvick.com/images/avatar.png',
+  ogType: 'article',
+}, getEssaySchemas(ESSAYS[0]));
+
 // The server bundle is a build tool, not something to deploy.
 rmSync(ssrDir, { recursive: true, force: true });
 
-console.log(`\nPrerender complete: ${CASE_STUDIES.length} case studies rendered, ${simpleRoutes.length} routes with meta only.`);
+console.log(`\nPrerender complete: ${CASE_STUDIES.length} case studies and Writing rendered, ${simpleRoutes.length} routes with meta only.`);

@@ -10,7 +10,7 @@ import SourceChip from '../components/provenance/SourceChip';
 import { diffWords, wc } from '../components/provenance/diff';
 import type { ProvenanceDoc, ReadingMode, Span } from '../components/provenance/types';
 import { ESSAYS } from '../content/writing';
-import SEO from '../components/SEO';
+import SEO, { getEssaySchemas, WRITING_DESCRIPTION, WRITING_URL } from '../components/SEO';
 
 interface OpenNote {
   span: Span;
@@ -67,6 +67,21 @@ const WritingPage: React.FC = () => {
           ) : <span key={i}>{sp.text} </span>)}
         </p>
       ))}
+      <section className="mt-12 pt-6 border-t border-line">
+        <h2 className="text-h3 mb-4">Sources</h2>
+        <ul className="space-y-2">
+          {Object.entries(DOC.sources).map(([id, source]) => (
+            <li key={id} className="text-small text-muted">
+              <span className="font-mono">{id}</span>{' '}
+              {source.url ? (
+                <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover transition-colors">
+                  {source.origin}
+                </a>
+              ) : source.origin}
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 
@@ -117,8 +132,11 @@ const WritingPage: React.FC = () => {
   return (
     <div onClick={() => setNote(null)}>
       <SEO
-        title="Writing | Tyler Vickers"
-        description="Essays published with their full revision history: the prompt, every draft, redlines, and where the human intervened."
+        title={DOC.meta.pageTitle}
+        description={WRITING_DESCRIPTION}
+        url={WRITING_URL}
+        type="article"
+        structuredData={getEssaySchemas(DOC)}
       />
       <div className="page-container pt-16 pb-10">
         {ESSAYS.length > 1 && <div className="max-w-2xl mx-auto mb-8 flex flex-wrap gap-2">

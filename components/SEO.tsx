@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { PERSONAL_INFO } from '../constants';
 import type { CaseStudy } from '../types';
+import type { ProvenanceDoc } from './provenance/types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SchemaObject = Record<string, any>;
@@ -25,7 +26,7 @@ export const getPersonSchema = (url = 'https://tyvick.com'): SchemaObject => ({
   description: `${PERSONAL_INFO.title} for Growth at ${PERSONAL_INFO.company}, previously at Amazon Fire TV and Twitch. Turns complex data into actionable product strategies and brings technical and non-technical teams together to ship features that drive measurable growth.`,
   jobTitle: `${PERSONAL_INFO.title}, Growth`,
   email: PERSONAL_INFO.email,
-  sameAs: [PERSONAL_INFO.linkedin],
+  sameAs: [PERSONAL_INFO.linkedin, PERSONAL_INFO.x],
   worksFor: {
     '@type': 'Organization',
     name: PERSONAL_INFO.company,
@@ -84,7 +85,47 @@ export const caseStudyUrl = (caseStudy: CaseStudy): string =>
   `${SITE_URL}/case-study/${caseStudy.slug}`;
 
 export const caseStudyPageTitle = (caseStudy: CaseStudy): string =>
-  `${caseStudy.title} | Case Study by ${PERSONAL_INFO.name}`;
+  caseStudy.pageTitle ?? `${caseStudy.title} | Case Study by ${PERSONAL_INFO.name}`;
+
+export const WRITING_URL = `${SITE_URL}/writing`;
+
+export const WRITING_DESCRIPTION =
+  'Essays published with their full revision history: the prompt, every draft, redlines, and where the human intervened.';
+
+/** JSON-LD graph for the Writing page. Shared by the page and the prerender
+    script, like getCaseStudySchemas below. */
+export const getEssaySchemas = (essay: ProvenanceDoc): SchemaObject[] => {
+  const author = {
+    '@type': 'Person',
+    '@id': `${SITE_URL}/#person`,
+    name: PERSONAL_INFO.name,
+    url: SITE_URL,
+  };
+  return [
+    {
+      '@type': 'Article',
+      '@id': `${WRITING_URL}#article`,
+      headline: essay.meta.title,
+      description: WRITING_DESCRIPTION,
+      image: [`${SITE_URL}/images/avatar.png`],
+      url: WRITING_URL,
+      datePublished: essay.meta.datePublished,
+      author,
+      publisher: author,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': WRITING_URL },
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      articleSection: 'Essay',
+      inLanguage: 'en-US',
+      citation: Object.values(essay.sources).flatMap((s) => (s.url ? [s.url] : [])),
+    },
+    getBreadcrumbSchema([
+      { name: 'Home', url: `${SITE_URL}/` },
+      { name: 'Writing', url: WRITING_URL },
+    ]),
+    getPersonSchema(),
+    getWebSiteSchema(),
+  ];
+};
 
 /** Visible words in a case study body, for the Article schema's wordCount. */
 const countCaseStudyWords = (cs: CaseStudy): number =>
@@ -150,7 +191,7 @@ export const getCaseStudySchemas = (caseStudy: CaseStudy): SchemaObject[] => {
 };
 
 const SEO: React.FC<SEOProps> = ({
-  title = `${PERSONAL_INFO.name} - ${PERSONAL_INFO.title}`,
+  title = PERSONAL_INFO.seoTitle,
   description = PERSONAL_INFO.seoDescription,
   image = '/images/avatar.png',
   type = 'website',

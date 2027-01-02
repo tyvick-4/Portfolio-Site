@@ -7,10 +7,12 @@ export const PERSONAL_INFO = {
   headshot: "/images/avatar.webp",
   photo: "/headshot.jpg",
   linkedin: "https://www.linkedin.com/in/tyler-vickers-1128258/",
+  x: "https://x.com/tyvick",
   email: "tyvick@gmail.com",
   calendly: "https://calendly.com/tyvick/15min",
   valueProp: "Hey there, welcome! I'm Tyler, a grateful Staff PM privileged to have built and launched features used by millions daily on Twitch, Fire TV, and Discord. I turn complex data into actionable product strategies and bring technical and non-technical teams together to ship features that drive measurable growth.",
-  seoDescription: "Staff Product Manager for Growth at Discord, previously at Amazon Fire TV and Twitch. Turns complex data into actionable product strategies and brings technical and non-technical teams together to ship features that drive measurable growth.",
+  seoTitle: "Tyler Vickers: Staff PM, Growth & SEO at Discord",
+  seoDescription: "Staff PM for Growth at Discord, previously Twitch and Fire TV. Case studies on creator tools, churn reduction and ad revenue.",
 };
 
 export const CAREER_HIGHLIGHTS: CareerHighlight[] = [
@@ -99,6 +101,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     datePublished: "2025-11-22",
     dateModified: "2026-12-06",
     title: "Developing New Customer Lifecycle Heuristics for Fire TV",
+    pageTitle: "How I Cut Fire TV New-User Churn 5% | Tyler Vickers",
     subtitle: "Building a data-driven customer lifecycle framework to reduce churn and inform strategic targeting.",
     // TODO: Replace with actual Fire TV screenshot/graphic
     heroImage: "/images/project-orbit-hero.jpg",
